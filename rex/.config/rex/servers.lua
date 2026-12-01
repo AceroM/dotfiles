@@ -1,6 +1,6 @@
 -- cmd+alt+x stops every server in the `servers` session properly, then closes
 -- the session, so the stack starts clean (`rex new servers`, then
--- scripts/juno/dev-up-rex.sh, which needs the session to exist).
+-- the stack's launcher, which needs the session to exist).
 -- "Properly" is servers-down (cli/.local/bin): Ctrl-C first, servers others
 -- are connected to (Temporal) last, TERM/KILL only for what outlasts the
 -- grace, attached Docker containers stopped, ports checked free. A plain tab
@@ -26,7 +26,7 @@ rex.action{
   name = "servers_down",
   title = "Stop All Servers",
   category = "Session",
-  keywords = "servers stop kill close quit shutdown restart dev juno temporal ports down",
+  keywords = "servers stop kill close quit shutdown restart dev temporal ports down",
   run = function(_, args)
     local argv = { "/usr/bin/env", PATH, BIN }
     if args.session and args.session ~= "" then

@@ -71,7 +71,7 @@ are connected to, like Temporal, stop last. Anything still running after 10s get
 SIGKILL. Docker containers a tab attached to are stopped, and the listening ports are checked to be
 free. A Hammerspoon toast shows a spinner while it works, then ✓, or ✕ with what is still up.
 `servers-down --dry-run` lists what it would stop; `--keep-tabs` keeps the session. Start
-again with `rex new servers`, then `scripts/juno/dev-up-rex.sh`.
+again with `rex new servers`, then the stack's own launcher.
 
 ## Shared Slack skill
 

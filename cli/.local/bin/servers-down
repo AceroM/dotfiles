@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # servers-down: stop every server in the Rex `servers` session properly, then
 # close the session, so the stack can be started again from scratch
-# (`rex new servers && scripts/juno/dev-up-rex.sh`). Rex's cmd+alt+x runs it
+# (`rex new servers`, then the stack's launcher). Rex's cmd+alt+x runs it
 # (servers.lua).
 #
 #   servers-down                 stop them all, then close the session

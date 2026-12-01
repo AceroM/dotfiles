@@ -6,7 +6,7 @@ usage:
                          stack starts ticked
   jn 123 456             tick those PRs (any author) instead
   jn [search terms]      narrow the list with GitHub search, as in jp
-                         (jn juno, jn label:bug, jn review-requested:@me)
+                         (jn checkout, jn label:bug, jn review-requested:@me)
   -n N                   how many PRs to list (default 40, at most 100)
 
 Merges happen in this checkout with git merge-tree (no checkout, no refs

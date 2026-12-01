@@ -4399,8 +4399,8 @@ keeps the selection for a retry. Rows with no PR are dropped before the dialog
 opens, so its count is the count it will act on.
 
 S stamps the marked PRs — or just the selected one — at the review bot in
-Slack, which is the keyboard version of typing "@Purple Rhino stamp this <url>"
-into #bot-pr-stamper by hand. The dialog names the PRs and the channel they are
+Slack, which is the keyboard version of typing "@<bot> stamp this <url>"
+into the stamp channel by hand. The dialog names the PRs and the channel they are
 headed for, takes an optional note the bot reads with the request, and enter
 stages the usual y-confirm. It posts one message per PR, in stack order,
 because the bot answers in a thread under each one — 3J, S, y asks for four
@@ -4408,9 +4408,10 @@ reviews and gets four threads back. A batch that half-fails reports which PRs
 did land and keeps the selection for a retry.
   The messages go out as you, over the session the Slack desktop app already
 holds (the same one \`sn\` replies with), so there is no token to configure — if
-Slack has rotated it, \`sn auth --token xoxc-…\`. The channel and the bot are
-looked up by name and cached in ~/.local/state/stacks-stamp.json;
-STACKS_STAMP_CHANNEL and STACKS_STAMP_BOT point them somewhere else. From the
+Slack has rotated it, \`sn auth --token xoxc-…\`. The channel and the bot
+come from ~/.config/stacks/stamp.json, are looked up by name and cached in
+~/.local/state/stacks-stamp.json; STACKS_STAMP_CHANNEL and STACKS_STAMP_BOT
+point them somewhere else. From the
 shell, \`stacks --stamp 16961 --send\` does the same thing, and without --send it
 prints the messages it would post.
 

@@ -282,9 +282,9 @@ mod tests {
 
     #[test]
     fn search_string() {
-        let q = Query { repo: Some("o/r".into()), open: true, limit: 40, terms: vec!["juno".into()] };
-        assert_eq!(q.search(), "is:pr sort:updated-desc repo:o/r author:@me is:open juno");
-        assert_eq!(q.label(), "Your PRs · juno · r · open");
+        let q = Query { repo: Some("o/r".into()), open: true, limit: 40, terms: vec!["checkout".into()] };
+        assert_eq!(q.search(), "is:pr sort:updated-desc repo:o/r author:@me is:open checkout");
+        assert_eq!(q.label(), "Your PRs · checkout · r · open");
         let q = Query { repo: None, open: false, limit: 40, terms: vec!["review-requested:@me".into()] };
         assert_eq!(q.search(), "is:pr sort:updated-desc review-requested:@me");
         assert_eq!(q.label(), "review-requested:@me · all repos");

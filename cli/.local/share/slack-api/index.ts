@@ -1,5 +1,5 @@
 // Talking to Slack as you — shared by `sn` (replying to a notification) and
-// `stacks` (stamping PRs at the bot in #bot-pr-stamper).
+// `stacks` (stamping PRs at a review bot).
 //
 // There is no bot token here and nothing to configure: this reuses the session
 // the Slack desktop app already holds, so a message arrives as you, from the
@@ -252,8 +252,8 @@ export async function channelId(name: string): Promise<string> {
 }
 
 /**
- * User id for a display name, handle, or bot name ("Purple Rhino",
- * "purple_rhino2"). users.list is the only member directory a client token
+ * User id for a display name, handle, or bot name ("Review Bot",
+ * "review_bot2"). users.list is the only member directory a client token
  * gets, so this pages through it.
  *
  * Two apps can carry the same display name — a second install of the same bot,

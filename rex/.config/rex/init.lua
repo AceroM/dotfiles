@@ -1107,7 +1107,7 @@ rex.exec.start({
     .. (os.getenv("HOME") or "") .. "/.config/rex/pane-labels.lua'",
 }, { detach = true })
 
--- Tab labels stay snake_case ("juno16 web :3046" -> juno16_web_3046) whoever
+-- Tab labels stay snake_case ("app16 web :3046" -> app16_web_3046) whoever
 -- sets them: tab-labels.lua is long-running too, and --all makes it hear
 -- sessions created after it starts.
 rex.exec.start({

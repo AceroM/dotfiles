@@ -1,6 +1,6 @@
 -- Keeps every tab label snake_case, as Herdr's were, whoever sets it: an
--- agent, a script, or Rename Tab in the app. "juno16 web :3046" becomes
--- juno16_web_3046 the moment it's set.
+-- agent, a script, or Rename Tab in the app. "app16 web :3046" becomes
+-- app16_web_3046 the moment it's set.
 --
 -- Two kinds of label stay as they are, because something replaces them later
 -- and recognizes them by their shape: Rex's generated "Window 1a2b3c4d", and
