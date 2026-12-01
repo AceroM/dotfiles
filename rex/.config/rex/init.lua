@@ -88,7 +88,8 @@ local TERMINAL = "com.superlogical.terminal"
 -- cmd+1 … cmd+8 show that tab of the session you're in, and cmd+9 its last
 -- tab, so the count never crosses sessions: cmd+9 in agents is agents' last
 -- tab, in servers it's servers'. It reads the tabs from the session the key
--- was pressed in rather than leaving it to the app's own client.tab.goto.
+-- was pressed in and hands the app's client.tab.goto a resolved position,
+-- never -1.
 -- Try it without moving: rex do session_tab index=-1 dry_run=1 --json
 rex.action{
   name = "session_tab",
@@ -113,11 +114,9 @@ rex.action{
 
     remember(ctx, ctx.session_id, target.focused_block_id, target.window_id)
     rex.session.focus_window{ window_id = target.window_id }
-    -- The app keeps its own selected tab, so tell it to show this one.
-    pcall(rex.client.queue, "session.select", {
-      session_id = ctx.session_id,
-      window_id = target.window_id,
-    })
+    -- The app keeps its own selected tab, so tell it to show this one, by
+    -- position (focus.show_tab says why).
+    pcall(rex.client.queue, "client.tab.goto", { index = index })
     return result
   end,
 }
@@ -410,7 +409,7 @@ local function group_tab(name, spec, ctx, args)
   -- The app keeps its own selected session and tab, so tell it to show
   -- this one. quiet=1 skips that, to try it on another session unseen.
   if not args.quiet then
-    pcall(rex.client.queue, "session.select", { session_id = sid, window_id = tab.window_id })
+    focus.show_tab(ctx.session_id, sid, tab.window_id)
   end
   return result
 end
@@ -426,16 +425,13 @@ end
 -- Show a pane (or a tab, at the pane it last had focused) in any session:
 -- focus it on the server, then tell the app, which keeps its own selected
 -- session and tab, to show it.
-local function show(target)
+local function show(ctx, target)
   if target.block_id then
     rex.call("session.focus_block", { session_id = target.session_id, block_id = target.block_id })
   else
     rex.call("session.focus_window", { session_id = target.session_id, window_id = target.window_id })
   end
-  pcall(rex.client.queue, "session.select", {
-    session_id = target.session_id,
-    window_id = target.window_id,
-  })
+  focus.show_tab(ctx.session_id, target.session_id, target.window_id)
 end
 
 local window_of = focus.window_of
@@ -483,7 +479,7 @@ local function tab_walk(ctx, args, step)
     focus.visit(st, e.s, focused[e.w])
   end
   focus.save(st)
-  if e then show(result.target) end
+  if e then show(ctx, result.target) end
   return result
 end
 
@@ -533,7 +529,7 @@ rex.action{
     focus.arrive(st, { session_id = ctx.session_id, block_id = ctx.block_id })
     focus.arrive(st, target)
     focus.save(st)
-    show(target)
+    show(ctx, target)
     return { verdict = "go", target = target }
   end,
 }
@@ -633,7 +629,7 @@ rex.action{
       focus.arrive(st, target)
     end
     focus.save(st)
-    if target then show(target) end
+    if target then show(ctx, target) end
     return { verdict = verdict, target = target }
   end,
 }
@@ -1038,10 +1034,7 @@ rex.action{
     local out = rex.json.decode(run_script("rex-agent-tab",
       { "-s", ctx.session_id, "-b", block, "--json" }))
     -- The app keeps its own selected tab, so tell it to show the new one.
-    pcall(rex.client.queue, "session.select", {
-      session_id = ctx.session_id,
-      window_id = out.window_id,
-    })
+    focus.show_tab(ctx.session_id, ctx.session_id, out.window_id)
     return out
   end,
 }

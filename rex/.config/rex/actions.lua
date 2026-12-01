@@ -268,7 +268,7 @@ rex.action{
     end
     -- The app tracks its selected tab separately from the server's focus.
     if ctx.origin == "key" or ctx.origin == "palette" then
-      rex.client.queue("session.select", { session_id = target.session_id, window_id = target.window_id })
+      focus.show_tab(ctx.session_id, target.session_id, target.window_id)
     end
     focus_target(target)
     return target
@@ -642,7 +642,7 @@ rex.action{
     leave(ctx, target)
     -- The app tracks its selected tab apart from the server's focus.
     if ctx.origin == "key" or ctx.origin == "palette" then
-      rex.client.queue("session.select", { session_id = ctx.session_id, window_id = created.window_id })
+      focus.show_tab(ctx.session_id, ctx.session_id, created.window_id)
     end
     return target
   end,

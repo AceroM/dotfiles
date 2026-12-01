@@ -206,4 +206,21 @@ function M.epoch(iso)
   return t
 end
 
+-- Tells the app, which keeps its own selected session and tab, to show a tab.
+-- In the session the key was pressed in (from_session_id) it goes by position
+-- with client.tab.goto. session.select names the session by ID, and the app
+-- can't resolve an ID queued by a remote host's server ("Go to Session could
+-- not be completed"). Another session still needs session.select.
+function M.show_tab(from_session_id, session_id, window_id)
+  if window_id and session_id == from_session_id then
+    local view = rex.session.view{ session_id = session_id }
+    for i, w in ipairs(view and view.windows or {}) do
+      if w.window_id == window_id then
+        return pcall(rex.client.queue, "client.tab.goto", { index = i })
+      end
+    end
+  end
+  return pcall(rex.client.queue, "session.select", { session_id = session_id, window_id = window_id })
+end
+
 return M
