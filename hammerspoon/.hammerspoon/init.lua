@@ -73,7 +73,8 @@ herdrkeys.start()
 windowtiler = require("windowtiler")
 windowtiler.start()
 
--- Option-T toggles ExcalidrawZ; Option-Shift-A is left to Lid Awake.
+-- Option-1/2/3 toggle Chrome, Rex and Notes; Option-T toggles ExcalidrawZ;
+-- Option-Shift-A is left to Lid Awake.
 appkeys = require("appkeys")
 appkeys.start()
 
@@ -92,7 +93,7 @@ rexlinks.start()
 -- sidebar to the focused pane's project. Not a key binding; see rexfilter.lua.
 rexfilter = require("rexfilter")
 
--- Option-minus toggles external displays; Option-plus toggles the laptop.
+-- Option-minus toggles external displays; Option-equals toggles the laptop.
 -- Both use Lunar to switch between 0% and 80%.
 -- Run asynchronously so Lunar's DDC calls don't block other global hotkeys.
 local brightnessTask
@@ -111,8 +112,7 @@ end
 hs.hotkey.bind({ "alt" }, "-", function()
   toggleBrightness("external")
 end)
--- Plus is Shift-equals on the keyboard.
-hs.hotkey.bind({ "alt", "shift" }, "=", function()
+hs.hotkey.bind({ "alt" }, "=", function()
   toggleBrightness("builtin")
 end)
 
