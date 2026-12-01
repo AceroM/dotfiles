@@ -1,0 +1,52 @@
+#!/bin/zsh
+# chrome-silent — run Google Chrome with --silent-debugger-extension-api, which hides the
+# "browser-use started debugging this browser" bar that chrome.debugger.attach() raises.
+#
+#   chrome-silent            launch Chrome with the flag (just activates it if it already has it)
+#   chrome-silent --check    exit 0 if the running Chrome has the flag, 1 if not, 2 if not running
+#   chrome-silent --restart  quit a flagless Chrome and relaunch it with the flag, restoring tabs
+#
+# Command-line flags only apply at process start, and macOS starts Chrome without any
+# (Dock, Spotlight, a link from another app). "Chrome (silent).app" in ~/Applications calls
+# this script. Pin it in the Dock instead of Chrome.
+#
+# Chrome also lists the flag as unsupported and shows a dismissible yellow
+# "unsupported command-line flag" bar once per launch.
+
+set -u
+FLAG=--silent-debugger-extension-api
+APP="Google Chrome"
+BIN="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+
+# the browser process; helpers live under "Google Chrome Helper*.app" and don't match
+main_pid() { pgrep -f "^$BIN( |$)" | head -1; }
+
+has_flag() { ps -o command= -p "$1" | grep -q -- "$FLAG"; }
+
+launch() { open -a "$APP" --args "$FLAG" "$@"; }
+
+pid=$(main_pid)
+
+case "${1:-}" in
+  --check)
+    [[ -z $pid ]] && { echo "Chrome is not running"; exit 2; }
+    has_flag "$pid" && { echo "Chrome ($pid) has $FLAG"; exit 0; }
+    echo "Chrome ($pid) is running WITHOUT $FLAG — run: chrome-silent --restart"; exit 1 ;;
+  --restart)
+    if [[ -n $pid ]] && has_flag "$pid"; then echo "already has $FLAG"; open -a "$APP"; exit 0; fi
+    if [[ -n $pid ]]; then
+      osascript -e "tell application \"$APP\" to quit"
+      for _ in {1..100}; do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
+      kill -0 "$pid" 2>/dev/null && { echo "Chrome didn't quit (an open dialog?) — not relaunching" >&2; exit 1; }
+    fi
+    launch --restore-last-session
+    echo "relaunched Chrome with $FLAG" ;;
+  "")
+    if [[ -n $pid ]]; then
+      open -a "$APP"
+      has_flag "$pid" || osascript -e "display notification \"Running without $FLAG — run chrome-silent --restart\" with title \"Chrome\"" 2>/dev/null
+    else
+      launch
+    fi ;;
+  *) sed -n '2,15p' "$0"; exit 64 ;;
+esac
