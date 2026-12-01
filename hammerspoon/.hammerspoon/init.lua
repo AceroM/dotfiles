@@ -70,6 +70,7 @@ herdrkeys.start()
 
 -- Window tiling on fn keys herdrkeys leaves free: fn+,/. halves (shift = other
 -- screen), fn+g center, fn+f apply app size + center, fn+shift+f save size.
+-- Option-F fills the current screen with the focused window; again restores it.
 windowtiler = require("windowtiler")
 windowtiler.start()
 

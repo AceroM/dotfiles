@@ -8,6 +8,8 @@
 --   fn+g          center, keeping the current size
 --   fn+f          apply this app's saved size, then center (one move)
 --   fn+shift+f    save the focused window's size as this app's preset
+--   alt+f         fill the current screen; again puts the window back
+--                 (exits native full screen if the window is in it)
 --
 -- Presets are per app (bundle id) and per screen, keyed by the screen's usable
 -- size, so a laptop and an external display can remember different dimensions.
@@ -94,11 +96,48 @@ local function savePreset(win)
   hs.alert.show(string.format("Saved %dx%d for %s", frame.w, frame.h, win:application():name()), 1.5)
 end
 
+-- alt+f state: window id -> { prev = frame before filling, filled = frame after }.
+-- Comparing against the frame the window actually took (not the screen frame)
+-- keeps the toggle working for apps that snap their size, like terminals.
+local filled = {}
+
+local function sameFrame(a, b)
+  return math.abs(a.x - b.x) < 2 and math.abs(a.y - b.y) < 2
+    and math.abs(a.w - b.w) < 2 and math.abs(a.h - b.h) < 2
+end
+
+local function toggleFill(win)
+  if win:isFullScreen() then return win:setFullScreen(false) end
+  local id = win:id()
+  local state = id and filled[id]
+  if state and sameFrame(win:frame(), state.filled) then
+    place(win, state.prev)
+    filled[id] = nil
+    return
+  end
+  local prev = win:frame()
+  place(win, win:screen():frame())
+  if id then filled[id] = { prev = prev, filled = win:frame() } end
+end
+M.toggleFill = toggleFill
+
 local function handleKey(event)
   local flags = event:getFlags()
+  local code = event:getKeyCode()
+
+  if code == keys.f and flags:containExactly({ "alt" }) then
+    -- Swallow it (and its repeats) so it doesn't type ƒ.
+    if event:getProperty(hs.eventtap.event.properties.keyboardEventAutorepeat) == 0 then
+      hs.timer.doAfter(0, function()
+        local win = hs.window.focusedWindow()
+        if win then toggleFill(win) end
+      end)
+    end
+    return true
+  end
+
   if not flags.fn or flags.cmd or flags.alt or flags.ctrl then return false end
 
-  local code = event:getKeyCode()
   local shift = flags.shift
   local action
   if code == keys[","] then
