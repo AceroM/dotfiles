@@ -56,8 +56,9 @@ hs.urlevent.bind("claudedone", function(_, params)
   })
 end)
 
--- DJI mic button (and the hotkey) toggle Wispr Flow hands-free dictation into
--- the frontmost app. The old coordinator capture box is shelved; see wispr.lua.
+-- DJI mic button (and the hotkey) toggle hands-free dictation into the
+-- frontmost app: Wispr Flow, unless a private module changes wispr.scheme.
+-- The old coordinator capture box is shelved; see wispr.lua.
 wispr = require("wispr")
 wispr.start({ hotkey = { { "ctrl", "alt", "cmd" }, "h" } })
 
@@ -116,5 +117,22 @@ end)
 hs.hotkey.bind({ "alt" }, "=", function()
   toggleBrightness("builtin")
 end)
+
+-- Machine-local modules that stay out of Git: every *.lua in
+-- ~/.config/hammerspoon/private/ (stowed from a private dotfiles dir) runs here,
+-- in name order, after everything above, so it can adjust those modules
+-- (e.g. wispr.scheme). An error in one is printed to the console and skipped.
+local privateDir = os.getenv("HOME") .. "/.config/hammerspoon/private"
+if hs.fs.attributes(privateDir, "mode") == "directory" then
+  local files = {}
+  for name in hs.fs.dir(privateDir) do
+    if name:match("%.lua$") then table.insert(files, name) end
+  end
+  table.sort(files)
+  for _, name in ipairs(files) do
+    local ok, err = pcall(dofile, privateDir .. "/" .. name)
+    if not ok then print("private/" .. name .. ": " .. tostring(err)) end
+  end
+end
 
 hs.alert.show("Hammerspoon loaded")

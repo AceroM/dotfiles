@@ -10,16 +10,22 @@
 --
 --   wispr = require("wispr")
 --   wispr.start({ hotkey = { { "ctrl", "alt", "cmd" }, "h" } })
+--
+-- Another dictation app that answers the same <scheme>://start-hands-free and
+-- stop-hands-free URLs can take over by changing M.scheme, e.g. from a file in
+-- ~/.config/hammerspoon/private/ (see init.lua).
 
 local M = {}
+
+M.scheme = "wispr-flow"
 
 local state = "idle" -- idle | listening
 local viaButton = false -- current session was started by the mic button
 
 local function dictation(on)
-  -- -g keeps Wispr Flow from activating and stealing focus from whatever
-  -- you're dictating into.
-  hs.execute(string.format('open -g "wispr-flow://%s-hands-free"', on and "start" or "stop"))
+  -- -g keeps the dictation app from activating and stealing focus from
+  -- whatever you're dictating into.
+  hs.execute(string.format('open -g "%s://%s-hands-free"', M.scheme, on and "start" or "stop"))
 end
 
 -- Wispr has no toggle URL, so the state here is ours, not Wispr's: starting
