@@ -4,6 +4,7 @@
 --   alt+2         Rex
 --   alt+3         Notes
 --   alt+t         ExcalidrawZ, the offline Excalidraw app
+--   alt+m         Wispr Flow (its window; dictation stays on ctrl+alt+cmd+h, see wispr.lua)
 --
 -- Each key focuses its app, launching it if needed, and hides it when it is
 -- already frontmost. These replaced Raycast's app hotkeys.
@@ -26,11 +27,23 @@ M.apps = {
   ["2"] = "com.superlogical.rex",
   ["3"] = "com.apple.Notes",
   t = "com.chocoford.excalidraw", -- ExcalidrawZ (brew cask excalidrawz)
+  m = "com.electron.wispr-flow",
+}
+
+-- Apps started through a script instead of a plain launch, when not running.
+-- chrome-silent adds --silent-debugger-extension-api, which hides the
+-- "browser-use started debugging this browser" bar.
+M.launchers = {
+  ["com.google.Chrome"] = os.getenv("HOME") .. "/.local/bin/chrome-silent",
 }
 
 function M.toggle(bundleID)
   local app = hs.application.get(bundleID)
   if app and app:isFrontmost() then return app:hide() end
+  local launcher = M.launchers[bundleID]
+  if not app and launcher and hs.fs.attributes(launcher) then
+    return hs.task.new(launcher, nil):start()
+  end
   hs.application.launchOrFocusByBundleID(bundleID)
 end
 

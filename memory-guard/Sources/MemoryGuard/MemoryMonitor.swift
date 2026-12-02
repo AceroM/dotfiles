@@ -157,7 +157,9 @@ final class MemoryMonitor {
             }
             let configuration = NSWorkspace.OpenConfiguration()
             configuration.activates = false
-            configuration.arguments = ["--restore-last-session"]
+            // Keep the flag chrome-silent launches with, so browser-use's chrome.debugger
+            // attach doesn't bring back the "started debugging this browser" bar.
+            configuration.arguments = ["--silent-debugger-extension-api", "--restore-last-session"]
             let launched = try await NSWorkspace.shared.openApplication(at: bundle, configuration: configuration)
             record("Restarted Chrome", detail: "Restarted Chrome (PID \(process.pid) → \(launched.processIdentifier))")
             onChromeRestart?(reading.bytes)

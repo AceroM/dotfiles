@@ -39,8 +39,13 @@ case "${1:-}" in
       for _ in {1..100}; do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
       kill -0 "$pid" 2>/dev/null && { echo "Chrome didn't quit (an open dialog?) — not relaunching" >&2; exit 1; }
     fi
-    launch --restore-last-session
-    echo "relaunched Chrome with $FLAG" ;;
+    # Right after quitting, LaunchServices can still count Chrome as running and refuse
+    # the open (error -600), so retry for a few seconds.
+    for _ in {1..10}; do
+      launch --restore-last-session 2>/dev/null && { echo "relaunched Chrome with $FLAG"; exit 0; }
+      sleep 1
+    done
+    echo "couldn't relaunch Chrome — run: chrome-silent" >&2; exit 1 ;;
   "")
     if [[ -n $pid ]]; then
       open -a "$APP"
