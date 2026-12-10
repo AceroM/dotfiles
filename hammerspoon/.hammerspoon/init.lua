@@ -98,17 +98,25 @@ rexfilter = require("rexfilter")
 -- Option-minus toggles external displays; Option-equals toggles the laptop.
 -- Both use Lunar to switch between 0% and 80%.
 -- Run asynchronously so Lunar's DDC calls don't block other global hotkeys.
-local brightnessTask
+-- A Lunar call that hangs would otherwise swallow every later press, so a
+-- task older than 10s is killed and the next press starts fresh.
+local brightnessTask, brightnessStarted
 local function toggleBrightness(displayFilter)
-  if brightnessTask and brightnessTask:isRunning() then return end
-  brightnessTask = hs.task.new("/bin/bash", function(exitCode, stdout, stderr)
-    brightnessTask = nil
+  if brightnessTask and brightnessTask:isRunning() then
+    if hs.timer.secondsSinceEpoch() - brightnessStarted < 10 then return end
+    brightnessTask:terminate()
+  end
+  local task
+  task = hs.task.new("/bin/bash", function(exitCode, stdout, stderr)
+    if brightnessTask == task then brightnessTask = nil end
     if exitCode ~= 0 then
-      hs.alert.show("Lunar brightness toggle failed")
-      print("Lunar brightness toggle: " .. stdout .. stderr)
+      local reason = ((stderr or "") .. (stdout or "")):gsub("%s+$", "")
+      hs.alert.show("Lunar brightness toggle failed" .. (reason ~= "" and (": " .. reason) or ""), 4)
+      print("Lunar brightness toggle (" .. displayFilter .. "): " .. reason)
     end
   end, { os.getenv("HOME") .. "/Code/extensions/toggle-brightness.sh", displayFilter })
-  brightnessTask:start()
+  brightnessTask, brightnessStarted = task, hs.timer.secondsSinceEpoch()
+  task:start()
 end
 
 hs.hotkey.bind({ "alt" }, "-", function()

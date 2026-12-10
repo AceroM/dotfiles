@@ -30,21 +30,34 @@ else
   exit 1
 fi
 
-current_brightness="$(
-  "${lunar_command[@]}" displays "$display_filter" brightness 2>/dev/null |
-    awk '
-      $1 == "brightness:" && $2 ~ /^[0-9]+([.][0-9]+)?$/ {
-        if (!found || $2 > brightest) brightest = $2
-        found = 1
-      }
-      END {
-        if (found) print brightest
-      }
-    '
-)"
+# Lunar's CLI talks to the running app and now and then fails a read (busy
+# applying adaptive brightness, display waking). Retry instead of exiting
+# silently, and keep its error so the Hammerspoon alert can show it.
+parse_brightness() {
+  awk '
+    $1 == "brightness:" && $2 ~ /^[0-9]+([.][0-9]+)?$/ {
+      if (!found || $2 > brightest) brightest = $2
+      found = 1
+    }
+    END {
+      if (found) print brightest
+    }
+  '
+}
+
+current_brightness=""
+last_error=""
+for attempt in 1 2 3; do
+  if output="$("${lunar_command[@]}" displays "$display_filter" brightness 2>&1)"; then
+    current_brightness="$(parse_brightness <<<"$output")"
+    [[ "$current_brightness" =~ ^[0-9]+([.][0-9]+)?$ ]] && break
+  fi
+  last_error="$output"
+  sleep 0.3
+done
 
 if [[ ! "$current_brightness" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
-  echo "Unable to read brightness from $display_filter displays"
+  echo "Unable to read brightness from $display_filter displays: ${last_error:-no output}" >&2
   exit 1
 fi
 
@@ -53,4 +66,12 @@ target_brightness="$(
     'BEGIN { print (value <= 0.5 ? "80" : "0") }'
 )"
 
-"${lunar_command[@]}" displays "$display_filter" brightness "$target_brightness" >/dev/null
+for attempt in 1 2 3; do
+  if "${lunar_command[@]}" displays "$display_filter" brightness "$target_brightness" >/dev/null 2>&1; then
+    exit 0
+  fi
+  sleep 0.3
+done
+
+echo "Lunar could not set $display_filter brightness to $target_brightness" >&2
+exit 1
